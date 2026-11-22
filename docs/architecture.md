@@ -140,7 +140,7 @@ Thin payloads (identifiers and a few display values, as Guid, Code, Text and Int
 | `paaexceptionraised` | Warehouse Exceptions | An exception is first notified (4.1) | exceptionId, exceptionEntryNo, itemNo, locationCode, exceptionType, priority |
 | `paaexceptionclosed` | Warehouse Exceptions | A tracked exception first reaches Resolved or Cancelled (4.2) | exceptionId, exceptionEntryNo, newStatus, plannerTaskId |
 
-Because receipt and invoice postings commit before the events are raised (3.2), a rolled-back posting cannot raise them. Whether Preview Posting raises them is V-01.
+Because receipt and invoice postings commit before the events are raised (3.2), a rolled-back posting cannot raise them. Preview Posting does not deliver them either (V-01).
 
 ## 7. APIs
 
@@ -193,7 +193,7 @@ All 14 pass in the BC 28.3 container.
 
 | ID | Item | Result |
 |---|---|---|
-| V-01 | Does Preview Posting raise business events? | Open. Test with a live flow subscription (Part 1, step 7). |
+| V-01 | Does Preview Posting raise business events? | **No.** Tested with a live subscription: Preview Posting of a Critical invoice raised no flow run; posting the same invoice raised exactly one, with the right payload. Events from a rolled-back transaction are not delivered. |
 | V-02 | Does codeunit 113's `Permissions` property work for an identity with indirect permission only? | **Confirmed** via the API with an Entra app holding only the flow permission sets (I-005). |
 | V-03 | Does holding the header inside PCX's run cause a "record changed" conflict? | **Confirmed safe** for receipt and invoice by tests S1–S4; release cannot produce Critical (3.1). |
 | V-04 | Can users without a PAA permission set post? | Documentation confirms `[InherentPermissions]`; to prove with a second user in Part 2. |
