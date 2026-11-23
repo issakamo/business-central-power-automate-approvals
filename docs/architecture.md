@@ -196,5 +196,5 @@ All 14 pass in the BC 28.3 container.
 | V-01 | Does Preview Posting raise business events? | **No.** Tested with a live subscription: Preview Posting of a Critical invoice raised no flow run; posting the same invoice raised exactly one, with the right payload. Events from a rolled-back transaction are not delivered. |
 | V-02 | Does codeunit 113's `Permissions` property work for an identity with indirect permission only? | **Confirmed** via the API with an Entra app holding only the flow permission sets (I-005). |
 | V-03 | Does holding the header inside PCX's run cause a "record changed" conflict? | **Confirmed safe** for receipt and invoice by tests S1–S4; release cannot produce Critical (3.1). |
-| V-04 | Can users without a PAA permission set post? | Documentation confirms `[InherentPermissions]`; to prove with a second user in Part 2. |
+| V-04 | Can users without a PAA permission set post? | **Confirmed.** PAA Tester (D365 BUS PREMIUM and PCX PURCH RISK MGR, no PAA set) posted a Critical invoice: the request, decision log (Performed By PAA.TESTER) and hold were created. PAA's pages were not even offered to the tester in search. |
 | V-05 | Which connector action calls a bound action? | Open (Part 2). |
