@@ -39,7 +39,7 @@
 | R-02 | At the same moment, Business Central places the order's open invoices on payment hold, and any invoice posted for that order while the approval is pending is also held. |
 | R-03 | The purchasing manager receives a Teams adaptive card with the order details and Approve and Reject buttons. A comment is required to reject. |
 | R-04 | Approve: the payment hold is released. Reject: the hold stays, and the vendor receives an email asking for a corrected invoice or a credit memo. |
-| R-05 | If there is no response within a configurable time (24 hours in production), the request escalates to the finance controller, and the first card no longer accepts a decision. |
+| R-05 | If there is no response within a fixed time (24 hours in production, set per solution version), the request escalates to the finance controller. If the finance controller doesn't respond either, the administrator is alerted and the request stays Escalated, with its invoices on hold, for a decision in Business Central. |
 | R-06 | Decisions are written back to Business Central through an A-P-I bound action. Business Central accepts a decision only while the request is pending, so a request cannot be decided twice. |
 | R-07 | Each request and decision is logged in Business Central: who, when, decision, comment and escalation, and it is visible from the purchase order. |
 
@@ -56,7 +56,7 @@
 
 | ID | Requirement |
 |---|---|
-| R-12 | All flows live in one Power Platform solution, using environment variables (Business Central environment and company, approvers, Teams team and channel, timeouts) and connection references. |
+| R-12 | All flows live in one Power Platform solution, using environment variables (Business Central environment and company, approvers, admin alert address, vendor email override) and connection references. |
 | R-13 | Business Central calls use retries; failures send an alert to the administrator; each flow run's result is logged back to Business Central. |
 | R-14 | The flow connection uses a least-privilege permission set from the PAA app. |
 | R-15 | The exported solution is committed to the repo, with a deployment guide from Dev to Production. |
@@ -85,8 +85,10 @@
 
 ## Open questions
 
-- How the Business Central connector authenticates, and which identity the flows run as.
-- How the Teams "wait for a response" action handles timeouts, and the escalation design that follows from it.
-- A second Microsoft 365 user is needed to demo the second approver.
-- How many Power Platform environments are needed to demonstrate a Dev to Production deployment.
-- PCX and WHX versions and runtime compared with Business Central 29.0, before publishing them to the Dev sandbox.
+| Question | Answer |
+|---|---|
+| How does the Business Central connector authenticate, and which identity do the flows run as? | It doesn't support service principals, so the flows connect as a dedicated user, PAA Integration (D-028). |
+| How does the Teams "wait for a response" action handle timeouts? | A fixed ISO 8601 timeout in the action's settings, handled with run after "has timed out" (D-030). |
+| A second Microsoft 365 user for the second approver | Finance Controller account with Microsoft 365 Business Basic (D-029). |
+| How many Power Platform environments are needed to demonstrate Dev to Production? | Open; decided in Part 4. |
+| PCX and WHX versions and runtime compared with Business Central 29.0 | PCX split and installed in the Dev sandbox (D-012); WHX installed, split before Production (I-003). |

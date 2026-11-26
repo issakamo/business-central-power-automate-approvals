@@ -95,7 +95,7 @@ Rules enforced in AL for every caller (pages and API):
 - Every action is logged with its source (Business Central or Flow) and who performed it. For flow decisions this is the approver's email address, which the API requires.
 - Decisions use real permissions, not inherent ones: only PAA Admin or the flow identity can decide.
 
-The escalation timer lives in the flow (Part 2).
+The escalation timer lives in the flow (section 11): a fixed timeout per solution version (D-030).
 
 ## 4. Warehouse notifications
 
@@ -165,6 +165,8 @@ A successful bound action returns 200 with the record's location; a refused one 
 
 **PAA Flow Integration**, traced against the BC 29.0 source (D-019, D-024):
 
+**Flow identity.** The Business Central connector doesn't support service principals, so the flows connect as a dedicated user, **PAA Integration** (D-028), holding LOGIN, PAA FLOW INTEGRATION, PAA FLOW BASE and **EXT. EVENTS - SUBSCR**, which is needed to create the business event subscription when a flow is saved. The same data permissions were first proven through the Entra app (I-005).
+
 | Group | Permissions | Why |
 |---|---|---|
 | PAA data | Setup R; Approval Request RM; Exception Tracking RM; Flow Run Log RI | PAA's own tables; no access to the decision log, which is written through inherent permission |
@@ -197,4 +199,74 @@ All 14 pass in the BC 28.3 container.
 | V-02 | Does codeunit 113's `Permissions` property work for an identity with indirect permission only? | **Confirmed** via the API with an Entra app holding only the flow permission sets (I-005). |
 | V-03 | Does holding the header inside PCX's run cause a "record changed" conflict? | **Confirmed safe** for receipt and invoice by tests S1–S4; release cannot produce Critical (3.1). |
 | V-04 | Can users without a PAA permission set post? | **Confirmed.** PAA Tester (D365 BUS PREMIUM and PCX PURCH RISK MGR, no PAA set) posted a Critical invoice: the request, decision log (Performed By PAA.TESTER) and hold were created. PAA's pages were not even offered to the tester in search. |
-| V-05 | Which connector action calls a bound action? | Open (Part 2). |
+| V-05 | Which connector action calls a bound action? | **Confirmed.** Run action (V3), API category `issakamo/approvals/v1.0`. The connector reads the API metadata and lists the actions as `approvalRequest-approve`, `-reject`, `-escalate` and `-markVendorNotified`, with each parameter as its own field (Id required; the others under advanced parameters). |
+
+## 11. Power Platform: purchase approval flow
+
+### 11.1 Environment and solution
+
+| Item | Value |
+|---|---|
+| Environment | PAA Dev: managed developer environment with Dataverse (D-022) |
+| Solution | PAA Approvals and Notifications, unmanaged in Dev, exported managed for other environments |
+| Publisher | Issaka Mohammed, prefix `paa`, choice value prefix 54100 |
+| Licence | 90-day self-service Power Automate trial (D-022, I-007) |
+
+### 11.2 Connection references
+
+| Connection reference | Connector | Signs in as |
+|---|---|---|
+| PAA Business Central (integration user) | Dynamics 365 Business Central | PAA Integration (D-028) |
+| Microsoft Teams | Microsoft Teams | the maker (posts the cards as Flow bot) |
+| Office 365 Outlook | Office 365 Outlook | the maker (sends vendor and admin emails) |
+
+### 11.3 Environment variables
+
+| Name | Default | PAA Dev | Purpose |
+|---|---|---|---|
+| `paa_BCEnvironmentName` | `Production` | `Dev` | Business Central environment for every Business Central step |
+| `paa_BCCompanyId` | *(empty)* | CRONUS USA, Inc. ID | Company for every Business Central step |
+| `paa_PurchasingManagerEmail` | *(empty)* | maker | First approver |
+| `paa_FinanceControllerEmail` | *(empty)* | finance.controller@… | Escalation approver |
+| `paa_AdminAlertEmail` | *(empty)* | maker | Failure and no-decision alerts |
+| `paa_VendorEmailOverride` | *(empty)* | maker | When set, every vendor email goes to this address, with the intended recipient in the subject. Empty in production. |
+
+An empty default forces a value to be entered on import, so no Dev address can reach production by accident.
+
+### 11.4 Flow: PAA Purchase Approval
+
+```
+When a business event occurs (V3): Purchase approval requested
+CardResponse (Initialize variable, object)
+Try
+   Get approval request                       read back (D-018)
+   Is request still pending
+    └─ True
+        Ask purchasing manager                 Teams card, timeout PT24H (D-030)
+          ├─ succeeded → Save manager response
+          └─ timed out → Escalate to finance controller
+                            approvalRequest-escalate
+                            Ask finance controller   timeout PT24H
+                              ├─ succeeded → Save controller response
+                              └─ timed out → Alert admin: no decision
+        Which decision (Switch on CardResponse.submitActionId)
+          approve → approvalRequest-approve
+          reject  → approvalRequest-reject
+                    vendor has email? → Email vendor, approvalRequest-markVendorNotified
+                                      : Alert admin: no vendor email
+          none    → (no decision; already alerted)
+          default → Throw: unexpected button ID
+   Log success
+Catch (Try failed or timed out)
+   Log failure → Alert admin: flow failed (link to the run) → Mark run as failed
+```
+
+The card's response provides `submitActionId` (the button ID), `responder.email` and `data.comment`; these were confirmed from a real response. The approver's email and comment are passed to Business Central, which records them as Decided By and Decision Comment.
+
+The card requires a comment for both decisions. The vendor email states the match result and variances, never the approver's internal comment.
+
+**Concurrency:** if a request is decided in Business Central while a card is waiting, the card's later decision is refused by Business Central ("can no longer be decided"), and Catch logs and alerts it. Tested with a cancellation before an escalated approval.
+
+**Known limitations:**
+- A timed-out card stays visible in the approver's Teams chat; clicking it afterwards has no effect, because the flow has stopped waiting and a timed-out wait returns no message ID to update.
+- The timeout can only be changed with a new solution version (D-030).
