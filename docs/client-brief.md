@@ -80,7 +80,7 @@
 5. A High or Critical exception creates a channel post and a Planner task; resolving it in Business Central completes the task.
 6. The daily digest lists the same open exceptions as Business Central's exception list.
 7. A failed Business Central call produces an administrator alert and a failed run in the log, not a silent failure.
-8. The solution is deployed to a second environment using only the deployment guide, by setting environment variables and connections, with no flow edits.
+8. The managed solution is imported into a second Power Platform environment (PAA Test) using only the deployment guide, by entering environment variables and connections, with no flow edits. Business Central Production deployment is out of scope for this version (D-034).
 9. All A-L tests pass.
 
 ## Open questions
