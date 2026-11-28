@@ -270,3 +270,86 @@ The card requires a comment for both decisions. The vendor email states the matc
 **Known limitations:**
 - A timed-out card stays visible in the approver's Teams chat; clicking it afterwards has no effect, because the flow has stopped waiting and a timed-out wait returns no message ID to update.
 - The timeout can only be changed with a new solution version (D-030).
+
+
+## 12. Power Platform: warehouse flows
+
+### 12.1 Teams and Planner
+
+| Item | Value |
+|---|---|
+| Team | CRONUS Warehouse (private); the maker plays the warehouse lead |
+| Channel | Inventory Exceptions (standard): alerts, thread replies and the daily digest |
+| Planner | Basic plan "Inventory Exceptions", bucket "Open exceptions". The Planner connector does not list premium plans. |
+
+### 12.2 Additional environment variables
+
+| Name | Default | Purpose |
+|---|---|---|
+| `paa_WarehouseTeamId` | *(empty)* | Team (Microsoft 365 group) ID, also used as the Planner group |
+| `paa_WarehouseChannelId` | *(empty)* | Channel ID (`19:…@thread.tacv2`) |
+| `paa_PlannerPlanId` | *(empty)* | Plan ID |
+| `paa_PlannerBucketId` | *(empty)* | Bucket ID |
+
+The IDs were captured by picking each value once in the designer and reading it from the action's Code view. Empty defaults force them to be entered on import.
+
+### 12.3 PAA Exception Raised
+
+```
+When a business event occurs (V3): Warehouse exception raised
+Try
+   Get inventory exception                  read back (D-018)
+   Is exception still open (not Resolved, not Cancelled)
+    └─ True
+        Post to warehouse channel           Flow bot; exception details
+        Create Planner task                 "Exception N: item description (priority)";
+                                            due in 1 day (Critical) or 3 days (High)
+        Store task in Business Central      inventoryException-setPlannerTask
+                                            (task ID and Teams message ID)
+   Log success
+Catch → Log failure → Alert admin → Mark run as failed
+```
+
+Confirmed outputs: `body('Create_Planner_task')?['id']` (task ID) and `body('Post_to_warehouse_channel')?['id']` (message ID, used later to reply in the same thread).
+
+### 12.4 PAA Exception Closed
+
+```
+When a business event occurs (V3): Warehouse exception closed
+TaskId (Initialize variable, string)
+Try
+   Get inventory exception → Set TaskId
+   Is task ID missing
+    └─ True: Wait 2 minutes → Get inventory exception again → Set TaskId again (D-033)
+   Has a Planner task
+    └─ True: Complete Planner task → Reply in channel thread (status, notes, resolved date)
+   Log success
+Catch → Log failure → Alert admin → Mark run as failed
+```
+
+*Complete Planner task* uses the Planner connector's **Update a task** action with **Percent complete = 100**.
+
+Values settled by the closure (status, notes, resolved date) come from the first read. Only the IDs that the raised flow fills in later use `coalesce` across both reads.
+
+**Cancelled exceptions:** PAA and the flow treat `Cancelled` like `Resolved`, but WHX's pages only offer Resolve, so the cancelled path is supported but not reachable from WHX's user interface.
+
+### 12.5 PAA Daily Exception Digest
+
+```
+Recurrence: Monday to Friday, 7:00 AM Eastern (D-032)
+Try
+   Find open exceptions        filter: status ne 'Resolved' and status ne 'Cancelled';
+                               order: priority desc, entryNo asc; top 100
+   Any open exceptions
+    ├─ True:  Shape rows (Select) → Make table (Create HTML table) → Post digest
+    └─ False: Post all clear
+   Log success
+Catch → Log failure → Alert admin → Mark run as failed
+```
+
+The table shows number, priority, item, location and bin, type, difference, created date, and whether a Planner task exists.
+
+### 12.6 Observations
+
+- Business events are delivered asynchronously, sometimes in batches: three exceptions created together were posted at 3:13 and 3:18. Alerts arrive within minutes, not instantly.
+- Bold formatting in the channel posts did not render; the posts are plain text by choice.
