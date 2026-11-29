@@ -95,6 +95,8 @@ Rules enforced in AL for every caller (pages and API):
 - Every action is logged with its source (Business Central or Flow) and who performed it. For flow decisions this is the approver's email address, which the API requires.
 - Decisions use real permissions, not inherent ones: only PAA Admin or the flow identity can decide.
 
+**Visible from the documents (R-07):** a **Payment Approval Requests** action under Related on the **Purchase Order** page, and on the **Posted Purchase Invoice** page using the invoice's Order No. The invoice page matters because the order is often deleted by the time a request opens (3.3); it is enabled only for invoices posted from an order. Part of the first release, 1.0.0.0, which has not yet been deployed to a Business Central production environment.
+
 The escalation timer lives in the flow (section 11): a fixed timeout per solution version (D-030).
 
 ## 4. Warehouse notifications

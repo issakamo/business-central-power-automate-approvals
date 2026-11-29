@@ -993,6 +993,26 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page PAA Setup - Control Notifications Enabled - Property Caption</note>
         </trans-unit>
+        <trans-unit id="PageExtension 958921318 - Action 2447734831 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 4048657685">
+          <source>View the payment approval requests and decisions for the purchase order this invoice was posted from. Use this to see why the invoice is on payment hold.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension PAA Posted Purch. Invoice - Action PAAApprovalRequests - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 958921318 - Action 2447734831 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 4048657685">
+          <source>Payment Approval Requests</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension PAA Posted Purch. Invoice - Action PAAApprovalRequests - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 888293231 - Action 2447734831 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 387971303">
+          <source>View the payment approval requests and decisions for this purchase order.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension PAA Purchase Order - Action PAAApprovalRequests - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 888293231 - Action 2447734831 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 387971303">
+          <source>Payment Approval Requests</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension PAA Purchase Order - Action PAAApprovalRequests - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Enum 1701442286 - EnumValue 2913119229 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Approved</source>
           <note from="Developer" annotates="general" priority="2"></note>
