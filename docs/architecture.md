@@ -1,6 +1,6 @@
 # Architecture: Exception Approvals and Notifications (PAA)
 
-This document describes the Business Central side of Project C: the PAA app, which raises business events for Power Automate, applies and releases payment holds, records every decision, and exposes the APIs the flows call back into. The flows themselves are designed in Part 2.
+This document describes the Business Central side of Project C: the PAA app, which raises business events for Power Automate, applies and releases payment holds, records every decision, and exposes the APIs the flows call back into. Sections 11 and 12 describe the Power Automate flows built on it.
 
 Source facts were checked against the PCX 1.1.0.0 and WHX 1.0.0.0 source and the Business Central 28.3 and 29.0 Base Application source. Section 10 lists what was verified and how.
 
@@ -54,7 +54,7 @@ The comparison uses stored rows, never `xRec` (D-013).
 
 ### 3.2 Transactions
 
-`Purch.-Post` commits (`CommitAndUpdateAnalysisVeiw`) **before** it raises `OnAfterPostPurchaseDoc`, the event PCX uses. PCX's assessment and PAA's request and hold therefore run in a new transaction after the posting is saved. If PCX or PAA failed there, the receipt or invoice would remain posted without a request or hold (I-006). PAA's code is defensive and its writes use inherent permissions, which keeps that unlikely; Part 4 adds a scheduled check for Critical orders without a request to close the gap.
+`Purch.-Post` commits (`CommitAndUpdateAnalysisVeiw`) **before** it raises `OnAfterPostPurchaseDoc`, the event PCX uses. PCX's assessment and PAA's request and hold therefore run in a new transaction after the posting is saved. If PCX or PAA failed there, the receipt or invoice would remain posted without a request or hold (I-006). PAA's code is defensive and its writes use inherent permissions, which keeps that unlikely; a scheduled check for Critical orders without a request is deferred to version 2 (D-034).
 
 ### 3.3 The order header may not exist
 
@@ -165,8 +165,6 @@ A successful bound action returns 200 with the record's location; a refused one 
 
 **PAA Flow Integration**, traced against the BC 29.0 source (D-019, D-024):
 
-**Flow identity.** The Business Central connector doesn't support service principals, so the flows connect as a dedicated user, **PAA Integration** (D-028), holding LOGIN, PAA FLOW INTEGRATION, PAA FLOW BASE and **EXT. EVENTS - SUBSCR**, which is needed to create the business event subscription when a flow is saved. The same data permissions were first proven through the Entra app (I-005).
-
 | Group | Permissions | Why |
 |---|---|---|
 | PAA data | Setup R; Approval Request RM; Exception Tracking RM; Flow Run Log RI | PAA's own tables; no access to the decision log, which is written through inherent permission |
@@ -179,6 +177,8 @@ A successful bound action returns 200 with the record's location; a refused one 
 Posting users need no PAA permission set: the procedures that write PAA tables during posting and warehouse changes use `[InherentPermissions]` for PAA's own tables only (D-021).
 
 PAA FLOW BASE exists because platform code such as codeunits 7233 and 36951 runs in every writing session, and codeunit 7233 is not in the AL symbols, so it cannot be referenced in AL (I-005). It must be created in each environment (deployment guide).
+
+**Flow identity.** The Business Central connector doesn't support service principals, so the flows connect as a dedicated user, **PAA Integration** (D-028), holding LOGIN, PAA FLOW INTEGRATION, PAA FLOW BASE and **EXT. EVENTS - SUBSCR**, which is needed to create the business event subscription when a flow is saved. The same data permissions were first proven through the Entra app (I-005).
 
 ## 9. Tests
 
@@ -221,6 +221,7 @@ All 14 pass in the BC 28.3 container.
 | PAA Business Central (integration user) | Dynamics 365 Business Central | PAA Integration (D-028) |
 | Microsoft Teams | Microsoft Teams | the maker (posts the cards as Flow bot) |
 | Office 365 Outlook | Office 365 Outlook | the maker (sends vendor and admin emails) |
+| Planner | Planner | the maker (creates and completes tasks) |
 
 ### 11.3 Environment variables
 

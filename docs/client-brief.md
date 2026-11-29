@@ -9,7 +9,7 @@
 | **Company** | CRONUS USA, Inc. (Business Central online, US localization) |
 | **Already in use** | Purchase Control (PCX): 3-way match and purchase order risk scoring. Warehouse Control (WHX): inventory exception detection. |
 | **Collaboration tools** | Microsoft Teams, Planner and Outlook (Microsoft 365) |
-| **Environments** | Business Central Dev sandbox and Production (version 29.0) |
+| **Environments** | Business Central Dev sandbox (version 29.0); Power Platform environments PAA Dev (development) and PAA Test (deployment target) |
 
 ## The problem
 
@@ -50,7 +50,7 @@
 | R-08 | When an inventory exception is created with priority High or Critical, Business Central raises an external business event. |
 | R-09 | The flow posts the exception to a warehouse Teams channel and creates a Planner task. The task reference is stored back in Business Central. |
 | R-10 | When the exception is resolved in Business Central, the Planner task is completed and the Teams post gets a reply with the resolution notes. |
-| R-11 | On weekdays at a configurable time, a digest of all open exceptions is posted to the warehouse channel. |
+| R-11 | On weekdays at a fixed time (7:00 AM Eastern), a digest of all open exceptions is posted to the warehouse channel (D-032). |
 
 ### Quality and operations
 
@@ -59,7 +59,7 @@
 | R-12 | All flows live in one Power Platform solution, using environment variables (Business Central environment and company, approvers, admin alert address, vendor email override) and connection references. |
 | R-13 | Business Central calls use retries; failures send an alert to the administrator; each flow run's result is logged back to Business Central. |
 | R-14 | The flow connection uses a least-privilege permission set from the PAA app. |
-| R-15 | The exported solution is committed to the repo, with a deployment guide from Dev to Production. |
+| R-15 | The exported solution is committed to the repo, with a deployment guide, validated by deploying from PAA Dev to PAA Test (D-034). |
 | R-16 | The A-L logic (events, holds, decision validation) is covered by automated tests. |
 
 ## Out of scope
@@ -90,5 +90,5 @@
 | How does the Business Central connector authenticate, and which identity do the flows run as? | It doesn't support service principals, so the flows connect as a dedicated user, PAA Integration (D-028). |
 | How does the Teams "wait for a response" action handle timeouts? | A fixed ISO 8601 timeout in the action's settings, handled with run after "has timed out" (D-030). |
 | A second Microsoft 365 user for the second approver | Finance Controller account with Microsoft 365 Business Basic (D-029). |
-| How many Power Platform environments are needed to demonstrate Dev to Production? | Open; decided in Part 4. |
+| How many Power Platform environments are needed to demonstrate Dev to Production? | Two: PAA Dev (managed developer environment) and PAA Test (standard trial), with Business Central Production out of scope (D-034). |
 | PCX and WHX versions and runtime compared with Business Central 29.0 | PCX split and installed in the Dev sandbox (D-012); WHX installed, split before Production (I-003). |
