@@ -212,6 +212,8 @@ All 14 pass in the BC 28.3 container.
 | Publisher | Issaka Mohammed, prefix `paa`, choice value prefix 54100 |
 | Licence | 90-day self-service Power Automate trial (D-022, I-007) |
 
+**Deployed:** version 1.0.0.1 was imported as a managed solution into **PAA Test** (standard trial) and validated there; see `docs/deployment-guide.md`. The flow definitions contain a snapshot of the development values as parameter defaults, but the deployed flows were proven to read the target environment's variables at runtime.
+
 ### 11.2 Connection references
 
 | Connection reference | Connector | Signs in as |
