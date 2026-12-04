@@ -1,5 +1,9 @@
 # Business Central Power Automate Approvals
 
+**Video walkthrough:**
+
+[![Watch the video walkthrough: invoice approvals in Teams with Business Central and Power Automate]](https://youtu.be/IijLXlu24B0)
+
 **Exception approvals and notifications for Dynamics 365 Business Central, built with AL and Power Automate.**
 
 When a purchase order's 3-way match turns Critical, Business Central puts its invoices on payment hold and a Power Automate flow asks the purchasing manager to approve or reject it in Microsoft Teams, escalating to the finance controller if nobody answers. When a high-priority inventory exception occurs, the warehouse team gets a Teams post and a Planner task, and resolving the exception in Business Central closes the task automatically.
